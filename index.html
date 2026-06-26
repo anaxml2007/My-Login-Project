@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ultimate Animated Login</title>
+  
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet" />
+  <script src="https://unpkg.com/@lottiefiles/lottie-player@latest/dist/lottie-player.js"></script>
+
+  <style>
+    /* ===== CSS VARIABLES & THEMES ===== */
+    :root {
+      --primary: #ff6b6b;
+      --secondary: #4ecdc4;
+      --accent: #ffe66d;
+      --purple: #a29bfe;
+      --dark: #2d3436;
+      --light: #ffffff;
+      
+      /* Theme Colors */
+      --bg-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      --card-bg: #ffffff;
+      --text-main: #2d3436;
+      --text-sub: #6c757d;
+      --input-bg: #f8f9fa;
+      --input-border: #e9ecef;
+      --shadow-color: rgba(0, 0, 0, 0.25);
+    }
+
+    body.dark-mode {
+      --bg-gradient: linear-gradient(135deg, #141e30 0%, #243b55 100%);
+      --card-bg: #1e272e;
+      --text-main: #f5f6fa;
+      --text-sub: #dcdde1;
+      --input-bg: #2f3640;
+      --input-border: #353b48;
+      --shadow-color: rgba(0, 0, 0, 0.6);
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Fredoka', sans-serif; }
+
+    body {
+      min-height: 100vh;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--bg-gradient);
+      overflow: hidden;
+      position: relative;
+      transition: background 0.5s ease;
+    }
+
+    /* ===== DARK MODE TOGGLE ===== */
+    .theme-btn {
+      position: absolute;
+      top: 25px;
+      right: 25px;
+      width: 55px;
+      height: 55px;
+      border-radius: 50%;
+      background: var(--card-bg);
+      border: 3px solid var(--input-border);
+      font-size: 26px;
+      cursor: pointer;
+      z-index: 100;
+      box-shadow: 0 8px 20px var(--shadow-color);
+      transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .theme-btn:hover {
+      transform: rotate(25deg) scale(1.1);
+      border-color: var(--primary);
+    }
+
+    /* ===== BACKGROUND SHAPES ===== */
+    .shape {
+      position: absolute;
+      border-radius: 50%;
+      opacity: 0.2;
+      animation: shapeFloat 20s ease-in-out infinite;
+      pointer-events: none;
+    }
+    .shape-1 { width: 300px; height: 300px; background: var(--accent); top: -100px; left: -100px; }
+    .shape-2 { width: 250px; height: 250px; background: var(--secondary); bottom: -100px; right: -100px; animation-delay: -7s; }
+    .shape-3 { width: 200px; height: 200px; background: var(--primary); top: 50%; right: 10%; animation-delay: -14s; }
+
+    @keyframes shapeFloat {
+      0%, 100% { transform: translate(0, 0) scale(1); }
+      33% { transform: translate(50px, -50px) scale(1.1); }
+      66% { transform: translate(-30px, 30px) scale(0.9); }
+    }
+
+    /* ===== 3D FLIP CONTAINER ===== */
+    .card-wrapper {
+      perspective: 2000px;
+      z-index: 10;
+      animation: cardEntrance 1s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+    }
+
+    @keyframes cardEntrance {
+      0% { transform: scale(0.3) translateY(-100px) rotate(-10deg); opacity: 0; }
+      100% { transform: scale(1) translateY(0) rotate(0deg); opacity: 1; }
+    }
+
+    .card-inner {
+      position: relative;
+      width: 420px;
+      min-height: 680px;
+      transition: transform 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      transform-style: preserve-3d;
+    }
+
+    .card-inner.flipped {
+      transform: rotateY(180deg);
+    }
+
+    .card-face {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      backface-visibility: hidden;
+      padding: 40px 35px;
+      background: var(--card-bg);
+      border-radius: 32px;
+      box-shadow: 0 20px 60px var(--shadow-color), 0 0 0 8px rgba(255, 255, 255, 0.1);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      transition: background 0.5s, box-shadow 0.5s;
+    }
+
+    .card-back {
+      transform: rotateY(180deg);
+    }
+
+    /* ===== CHARACTER & MOUSE TRACKING ===== */
+    .animation-wrapper {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 10px;
+      position: relative;
+    }
+
+    .mouse-follower {
+      transition: transform 0.1s ease-out;
+    }
+
+    .character-bounce {
+      animation: gentleBounce 2s ease-in-out infinite;
+    }
+
+    @keyframes gentleBounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-10px); }
+    }
+
+    /* ===== TYPOGRAPHY ===== */
+    h2 {
+      font-size: 32px;
+      font-weight: 700;
+      text-align: center;
+      color: var(--text-main);
+      margin-bottom: 5px;
+      transition: color 0.5s;
+    }
+
+    .subtitle {
+      text-align: center;
+      color: var(--text-sub);
+      font-size: 14px;
+      margin-bottom: 25px;
+      transition: color 0.5s;
+    }
+
+    /* ===== INPUTS & VALIDATION ===== */
+    .input-box {
+      position: relative;
+      width: 100%;
+      height: 55px;
+      margin: 10px 0;
+    }
+
+    .input-box input {
+      background: var(--input-bg);
+      width: 100%;
+      height: 100%;
+      border: 3px solid var(--input-border);
+      border-radius: 16px;
+      padding: 20px 45px 20px 20px;
+      font-size: 15px;
+      color: var(--text-main);
+      transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .input-box input:focus {
+      border-color: var(--secondary);
+      background: var(--card-bg);
+      box-shadow: 0 4px 12px rgba(78, 205, 196, 0.2);
+      transform: scale(1.02);
+    }
+
+    .input-box input.error {
+      border-color: var(--primary);
+      background: rgba(255, 107, 107, 0.05);
+    }
+
+    .input-box i {
+      position: absolute;
+      top: 50%;
+      right: 18px;
+      transform: translateY(-50%);
+      font-size: 20px;
+      color: var(--secondary);
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+
+    .input-box i:hover {
+      color: var(--primary);
+      transform: translateY(-50%) scale(1.2) rotate(10deg);
+    }
+
+    .error-msg {
+      display: block;
+      color: var(--primary);
+      font-size: 13px;
+      margin-top: 4px;
+      margin-left: 10px;
+      height: 16px;
+      font-weight: 500;
+    }
+
+    /* Shake Animation for Validation */
+    .shake {
+      animation: shakeAnim 0.4s ease-in-out;
+    }
+
+    @keyframes shakeAnim {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-8px); }
+      40%, 80% { transform: translateX(8px); }
+    }
+
+    /* ===== BUTTONS ===== */
+    .btnn {
+      position: relative;
+      display: block;
+      background: linear-gradient(135deg, var(--primary), #ff8787);
+      color: var(--light);
+      width: 100%;
+      border: none;
+      border-radius: 16px;
+      font-size: 17px;
+      height: 55px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 15px;
+      overflow: hidden;
+      transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+      box-shadow: 0 8px 20px rgba(255, 107, 107, 0.4);
+    }
+
+    .btnn:hover {
+      transform: translateY(-3px) scale(1.02);
+      box-shadow: 0 12px 28px rgba(255, 107, 107, 0.5);
+    }
+
+    .btnn:disabled {
+      opacity: 0.8;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    /* Loading Spinner */
+    .spinner {
+      width: 20px;
+      height: 20px;
+      border: 3px solid rgba(255,255,255,0.3);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      display: inline-block;
+      vertical-align: middle;
+      margin-right: 10px;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ===== SWITCH FORM LINK ===== */
+    .switch-form {
+      text-align: center;
+      margin-top: 20px;
+      color: var(--text-sub);
+      font-size: 14px;
+    }
+
+    .switch-form a {
+      color: var(--secondary);
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      transition: color 0.3s;
+    }
+
+    .switch-form a:hover {
+      color: var(--primary);
+      text-decoration: underline;
+    }
+
+    /* ===== CONFETTI ===== */
+    .confetti {
+      position: absolute;
+      width: 8px;
+      height: 8px;
+      border-radius: 2px;
+      pointer-events: none;
+      animation: confettiFall 1s ease-out forwards;
+    }
+
+    @keyframes confettiFall {
+      0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(100px) rotate(720deg); opacity: 0; }
+    }
+
+    input::-ms-reveal, input::-ms-clear { display: none; }
+  </style>
+</head>
+<body>
+
+  <!-- Dark Mode Toggle -->
+  <button class="theme-btn" id="themeToggle">🌙</button>
+
+  <!-- Background -->
+  <div class="shape shape-1"></div>
+  <div class="shape shape-2"></div>
+  <div class="shape shape-3"></div>
+
+  <!-- 3D Flip Card -->
+  <div class="card-wrapper">
+    <div class="card-inner" id="cardInner">
+      
+      <!-- ================= FRONT: LOGIN ================= -->
+      <div class="card-face card-front">
+        <div class="animation-wrapper">
+          <div class="mouse-follower">
+            <div class="character-bounce">
+              <lottie-player src="https://assets10.lottiefiles.com/packages/lf20_ysas4vcp.json" background="transparent" speed="1" style="width: 180px; height: 180px;" loop autoplay></lottie-player>
+            </div>
+          </div>
+        </div>
+
+        <h2>Welcome Back! 👋</h2>
+        <p class="subtitle">Enter your credentials to continue</p>
+        
+        <form id="loginForm" novalidate>
+          <div class="input-box">
+            <input type="text" id="loginUser" placeholder="Username" required />
+            <i class="ri-user-smile-fill"></i>
+          </div>
+          <span class="error-msg" id="err-loginUser"></span>
+
+          <div class="input-box">
+            <input type="password" id="loginPass" placeholder="Password" required />
+            <i class="ri-eye-off-fill toggle-pass" data-target="loginPass"></i>
+          </div>
+          <span class="error-msg" id="err-loginPass"></span>
+
+          <button type="submit" class="btnn" id="loginBtn">Login Now! 🚀</button>
+        </form>
+
+        <div class="switch-form">
+          Don't have an account? <a id="goToRegister">Sign Up</a>
+        </div>
+      </div>
+
+      <!-- ================= BACK: REGISTER ================= -->
+      <div class="card-face card-back">
+        <div class="animation-wrapper">
+          <div class="mouse-follower">
+            <div class="character-bounce">
+              <lottie-player src="https://assets10.lottiefiles.com/packages/lf20_ysas4vcp.json" background="transparent" speed="1" style="width: 150px; height: 150px;" loop autoplay></lottie-player>
+            </div>
+          </div>
+        </div>
+
+        <h2>Create Account ✨</h2>
+        <p class="subtitle">Join us for a new adventure</p>
+        
+        <form id="registerForm" novalidate>
+          <div class="input-box">
+            <input type="text" id="regUser" placeholder="Username" required />
+            <i class="ri-user-smile-fill"></i>
+          </div>
+          <span class="error-msg" id="err-regUser"></span>
+
+          <div class="input-box">
+            <input type="email" id="regEmail" placeholder="Email Address" required />
+            <i class="ri-mail-fill"></i>
+          </div>
+          <span class="error-msg" id="err-regEmail"></span>
+
+          <div class="input-box">
+            <input type="password" id="regPass" placeholder="Password (min 6 chars)" required />
+            <i class="ri-eye-off-fill toggle-pass" data-target="regPass"></i>
+          </div>
+          <span class="error-msg" id="err-regPass"></span>
+
+          <button type="submit" class="btnn" id="regBtn">Sign Up! 🎉</button>
+        </form>
+
+        <div class="switch-form">
+          Already have an account? <a id="goToLogin">Login</a>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    // ===== AUDIO CONTEXT (SOUND EFFECTS) =====
+    let audioCtx;
+    function initAudio() {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    }
+    document.addEventListener('click', initAudio, { once: true });
+
+    function playSound(type) {
+      if (!audioCtx) return;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      
+      if (type === 'click') {
+        osc.type = 'sine'; osc.frequency.value = 800; gain.gain.value = 0.05;
+        osc.start(); gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.1); osc.stop(audioCtx.currentTime + 0.1);
+      } else if (type === 'error') {
+        osc.type = 'square'; osc.frequency.value = 150; gain.gain.value = 0.05;
+        osc.start(); gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.3); osc.stop(audioCtx.currentTime + 0.3);
+      } else if (type === 'success') {
+        osc.type = 'sine'; osc.frequency.value = 600; gain.gain.value = 0.05;
+        osc.start(); osc.frequency.setValueAtTime(900, audioCtx.currentTime + 0.1);
+        gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.3); osc.stop(audioCtx.currentTime + 0.3);
+      }
+    }
+
+    // ===== DARK MODE TOGGLE =====
+    const themeBtn = document.getElementById('themeToggle');
+    themeBtn.addEventListener('click', () => {
+      document.body.classList.toggle('dark-mode');
+      themeBtn.textContent = document.body.classList.contains('dark-mode') ? '☀️' : '🌙';
+      playSound('click');
+    });
+
+    // ===== 3D FLIP TOGGLE =====
+    const cardInner = document.getElementById('cardInner');
+    document.getElementById('goToRegister').addEventListener('click', () => {
+      cardInner.classList.add('flipped');
+      playSound('click');
+    });
+    document.getElementById('goToLogin').addEventListener('click', () => {
+      cardInner.classList.remove('flipped');
+      playSound('click');
+    });
+
+    // ===== PASSWORD TOGGLES =====
+    document.querySelectorAll('.toggle-pass').forEach(icon => {
+      icon.addEventListener('click', function() {
+        const target = document.getElementById(this.dataset.target);
+        const isPass = target.type === 'password';
+        target.type = isPass ? 'text' : 'password';
+        this.className = isPass ? 'ri-eye-fill toggle-pass' : 'ri-eye-off-fill toggle-pass';
+        this.dataset.target = target.id; // keep data attribute
+        playSound('click');
+      });
+    });
+
+    // ===== MOUSE TRACKING FOR CHARACTER =====
+    document.querySelectorAll('.mouse-follower').forEach(follower => {
+      const wrapper = follower.closest('.animation-wrapper');
+      wrapper.addEventListener('mousemove', (e) => {
+        const rect = wrapper.getBoundingClientRect();
+        const x = e.clientX - rect.left - rect.width / 2;
+        const y = e.clientY - rect.top - rect.height / 2;
+        follower.style.transform = `translate(${x * 0.08}px, ${y * 0.08}px)`;
+      });
+      wrapper.addEventListener('mouseleave', () => {
+        follower.style.transform = `translate(0, 0)`;
+      });
+    });
+
+    // ===== VALIDATION & SUBMISSION =====
+    function showError(id, msg) {
+      const input = document.getElementById(id);
+      const errSpan = document.getElementById(`err-${id}`);
+      input.classList.add('error', 'shake');
+      errSpan.textContent = msg;
+      setTimeout(() => input.classList.remove('shake'), 400);
+    }
+
+    function clearErrors(formId) {
+      document.querySelectorAll(`#${formId} .error-msg`).forEach(el => el.textContent = '');
+      document.querySelectorAll(`#${formId} input`).forEach(el => el.classList.remove('error'));
+    }
+
+    function triggerConfetti(btn) {
+      const colors = ['#ff6b6b', '#4ecdc4', '#ffe66d', '#a29bfe', '#74b9ff'];
+      for (let i = 0; i < 15; i++) {
+        setTimeout(() => {
+          const c = document.createElement('div');
+          c.className = 'confetti';
+          c.style.left = `${Math.random() * 100}%`;
+          c.style.top = '0';
+          c.style.background = colors[Math.floor(Math.random() * colors.length)];
+          btn.appendChild(c);
+          setTimeout(() => c.remove(), 1000);
+        }, i * 30);
+      }
+    }
+
+    // LOGIN FORM
+    document.getElementById('loginForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      clearErrors('loginForm');
+      let isValid = true;
+      
+      const user = document.getElementById('loginUser').value.trim();
+      const pass = document.getElementById('loginPass').value;
+
+      if (!user) { showError('loginUser', 'Username is required'); isValid = false; }
+      if (!pass) { showError('loginPass', 'Password is required'); isValid = false; }
+      else if (pass.length < 6) { showError('loginPass', 'Min 6 characters'); isValid = false; }
+
+      if (!isValid) {
+        playSound('error');
+        return;
+      }
+
+      // Success flow
+      playSound('success');
+      const btn = document.getElementById('loginBtn');
+      btn.innerHTML = '<span class="spinner"></span> Logging in...';
+      btn.disabled = true;
+      triggerConfetti(btn);
+
+      // Simulate API call
+      setTimeout(() => {
+        btn.innerHTML = 'Success! ✅';
+        setTimeout(() => {
+          btn.innerHTML = 'Login Now! 🚀';
+          btn.disabled = false;
+        }, 2000);
+      }, 2000);
+    });
+
+    // REGISTER FORM
+    document.getElementById('registerForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      clearErrors('registerForm');
+      let isValid = true;
+      
+      const user = document.getElementById('regUser').value.trim();
+      const email = document.getElementById('regEmail').value.trim();
+      const pass = document.getElementById('regPass').value;
+
+      if (!user) { showError('regUser', 'Username is required'); isValid = false; }
+      if (!email) { showError('regEmail', 'Email is required'); isValid = false; }
+      else if (!/\S+@\S+\.\S+/.test(email)) { showError('regEmail', 'Invalid email format'); isValid = false; }
+      if (!pass) { showError('regPass', 'Password is required'); isValid = false; }
+      else if (pass.length < 6) { showError('regPass', 'Min 6 characters'); isValid = false; }
+
+      if (!isValid) {
+        playSound('error');
+        return;
+      }
+
+      // Success flow
+      playSound('success');
+      const btn = document.getElementById('regBtn');
+      btn.innerHTML = '<span class="spinner"></span> Creating...';
+      btn.disabled = true;
+      triggerConfetti(btn);
+
+      setTimeout(() => {
+        btn.innerHTML = 'Account Created! 🎉';
+        setTimeout(() => {
+          cardInner.classList.remove('flipped'); // Flip back to login
+          btn.innerHTML = 'Sign Up! 🎉';
+          btn.disabled = false;
+        }, 2000);
+      }, 2000);
+    });
+  </script>
+
+</body>
+</html>
