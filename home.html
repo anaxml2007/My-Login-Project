@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Welcome!</title>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://unpkg.com/@lottiefiles/lottie-player@latest/dist/lottie-player.js"></script>
+  
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Fredoka', sans-serif; }
+    
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      overflow: hidden;
+    }
+
+    .welcome-card {
+      background: #fff;
+      padding: 50px 40px;
+      border-radius: 32px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+      text-align: center;
+      max-width: 450px;
+      width: 90%;
+      animation: popIn 0.8s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.5) translateY(50px); opacity: 0; }
+      100% { transform: scale(1) translateY(0); opacity: 1; }
+    }
+
+    .welcome-card h1 {
+      font-size: 32px;
+      color: #2d3436;
+      margin: 20px 0 10px;
+    }
+
+    .welcome-card h1 span {
+      color: #ff6b6b;
+    }
+
+    .welcome-card p {
+      color: #6c757d;
+      font-size: 16px;
+      margin-bottom: 30px;
+    }
+
+    .logout-btn {
+      background: linear-gradient(135deg, #ff6b6b, #ff8787);
+      color: white;
+      border: none;
+      padding: 14px 40px;
+      font-size: 16px;
+      font-weight: 600;
+      border-radius: 16px;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(255, 107, 107, 0.4);
+      transition: all 0.3s ease;
+    }
+
+    .logout-btn:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 12px 28px rgba(255, 107, 107, 0.5);
+    }
+
+    .confetti-bg {
+      position: absolute;
+      width: 10px; height: 10px;
+      border-radius: 2px;
+      animation: fall linear forwards;
+    }
+
+    @keyframes fall {
+      to { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="welcome-card">
+    <lottie-player 
+      src="https://assets10.lottiefiles.com/packages/lf20_ysas4vcp.json" 
+      background="transparent" 
+      speed="1" 
+      style="width: 180px; height: 180px; margin: 0 auto;" 
+      loop 
+      autoplay>
+    </lottie-player>
+    
+    <h1>Welcome, <span id="userName">User</span>! 🎉</h1>
+    <p>You have successfully logged into your account.</p>
+    
+    <button class="logout-btn" onclick="logout()">Logout</button>
+  </div>
+
+  <script>
+    // Get username from localStorage
+    const user = localStorage.getItem('loggedInUser');
+    if (user) {
+      document.getElementById('userName').textContent = user;
+    }
+
+    // Logout function
+    function logout() {
+      localStorage.removeItem('loggedInUser');
+      window.location.href = "index.html";
+    }
+
+    // Background Confetti
+    const colors = ['#ff6b6b', '#4ecdc4', '#ffe66d', '#a29bfe', '#74b9ff'];
+    for (let i = 0; i < 50; i++) {
+      const c = document.createElement('div');
+      c.className = 'confetti-bg';
+      c.style.left = `${Math.random() * 100}vw`;
+      c.style.top = `-10px`;
+      c.style.background = colors[Math.floor(Math.random() * colors.length)];
+      c.style.animationDuration = `${Math.random() * 3 + 2}s`;
+      c.style.animationDelay = `${Math.random() * 5}s`;
+      document.body.appendChild(c);
+    }
+  </script>
+
+</body>
+</html>
